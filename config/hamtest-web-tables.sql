@@ -8,7 +8,7 @@
 
 PRAGMA foreign_keys = 0;
 
-CREATE TABLE sqlitestudio_temp_table AS SELECT *
+CREATE TABLE Topic_before_web_columns AS SELECT *
                                           FROM Topic;
 
 DROP TABLE Topic;
@@ -32,9 +32,9 @@ INSERT INTO Topic (
                          shortName,
                          questionCount,
                          [order]
-                    FROM sqlitestudio_temp_table;
+                    FROM Topic_before_web_columns;
 
-DROP TABLE sqlitestudio_temp_table;
+DROP TABLE Topic_before_web_columns;
 
 PRAGMA foreign_keys = 1;
 
