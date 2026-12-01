@@ -22,6 +22,7 @@
  *          HAMTEST_API_KEY       API key of the admin API (required, it is the key the apps use)
  *          HAMTEST_API_INSECURE  1 = skip TLS verification (local development with a self-signed certificate only)
  *          HAMTEST_STORAGE_DIR   default filestorage/ next to bin/ (tests point it elsewhere)
+ *          HAMTEST_DB_VERSION    which admin database version to follow; default latest (what the apps get)
  *
  * Runs from cron on the web server and from the GitHub Action that commits the files into this repository.
  * No dependencies: plain PHP with pdo_sqlite, openssl and fileinfo.
@@ -195,10 +196,15 @@ $migrationFile = $appDir . '/config/hamtest-web-tables.sql';
 $apiUrl = rtrim(getenv('HAMTEST_API_URL') ?: 'https://api.testy.cloud', '/');
 $apiKey = getenv('HAMTEST_API_KEY') ?: fail('HAMTEST_API_KEY is not set');
 $insecure = getenv('HAMTEST_API_INSECURE') === '1';
+$dbVersion = getenv('HAMTEST_DB_VERSION') ?: 'latest';
+if (preg_match('~^[a-z0-9-]+$~', $dbVersion) !== 1) {
+    fail('HAMTEST_DB_VERSION may contain only lowercase letters, digits and hyphens');
+}
 
-// 1. which version did the admin release?
+// 1. which version does the admin have?
 $info = json_decode(httpGet(
-    $apiUrl . '/v2/getdatabaseversioninfo/?' . http_build_query(['dbName' => DB_NAME, 'apiKey' => $apiKey]),
+    $apiUrl . '/v2/getdatabaseversioninfo/?'
+        . http_build_query(['dbName' => DB_NAME, 'dbVersion' => $dbVersion, 'apiKey' => $apiKey]),
     $insecure
 ), true);
 $releasedVersion = (int)($info['version'] ?? 0);
@@ -211,7 +217,7 @@ $localVersion = is_file($target) ? userVersion(openDb($target)) : 0;
 if ($localVersion === $releasedVersion && !$force) {
     // the database is current; still make sure none of its images is missing (e.g. a deploy without them)
     $downloaded = syncImages(referencedImages(openDb($target)), $imagesDir, $apiUrl, $insecure, false, false);
-    info("up to date (version {$releasedVersion})" . ($downloaded > 0 ? ", downloaded {$downloaded} missing images" : ''));
+    info("up to date ({$dbVersion} version {$releasedVersion})" . ($downloaded > 0 ? ", downloaded {$downloaded} missing images" : ''));
     exit(0);
 }
 
@@ -223,7 +229,7 @@ $downloadUrl = sprintf(
     '%s/v2/dl/%s.sqlite3/?%s',
     $apiUrl,
     DB_NAME,
-    http_build_query(['dbName' => DB_NAME, 'type' => 'dataSourceFiles', 'dbVersion' => 'latest'])
+    http_build_query(['dbName' => DB_NAME, 'type' => 'dataSourceFiles', 'dbVersion' => $dbVersion])
 );
 if (file_put_contents($tmp, httpGet($downloadUrl, $insecure)) === false) {
     fail("cannot write {$tmp}");
@@ -281,8 +287,9 @@ if (!rename($tmp, $target)) {
 }
 
 info(sprintf(
-    'updated from version %d to %d, %d images (%d downloaded)',
+    'updated from version %d to %s version %d, %d images (%d downloaded)',
     $localVersion,
+    $dbVersion,
     $releasedVersion,
     count($images),
     $downloaded
