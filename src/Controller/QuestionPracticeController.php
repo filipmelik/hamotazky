@@ -68,6 +68,7 @@ class QuestionPracticeController extends AbstractController
       $response = $this->render('questionPractice/practice.html.twig', [
         'topicName'                   => $topicName,
         'questions'                   => $questions,
+        'explanations'                => $dataSource->getExplanationHtmlForQuestionIds($questionIds),
         'questionCount'               => count($questions),
         'licenceClass'                => $licenceClass,
         'licenceClassString'          => LicenceClass::CLASS_TO_CLASS_NAME[$licenceClass],

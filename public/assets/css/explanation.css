@@ -1,0 +1,244 @@
+/* explanation.css v1
+ *
+ * Styles the HTML fragment that ExplanationRenderer writes into Question.explanationHtml
+ * (RICH-EXPLANATIONS-spec.md §4 and §6). Only those elements: headings, paragraphs, lists, quotes, code, tables,
+ * links, img.explanation-image and a.video-card. A new element type needs a change here and app releases.
+ *
+ * The original lives in the php repo (app/www/css/explanation.css), served to the admin preview and the web.
+ * The iOS and Android apps bundle copies (synced by a script; keep the version comment above up to date).
+ *
+ * Colours are variables. Defaults below follow the system light/dark setting (the web). The admin preview forces
+ * one with class="light"/"dark" on <html>. The apps set every variable in a style attribute on <html>, which wins
+ * over both, because the user can pick light or dark in the app regardless of the system.
+ */
+
+:root {
+    --text: #000000;
+    --muted: #797979;
+    --background: #ededed;
+    --card: #ffffff;
+    --accent: #5b93de;
+    --separator: #dbdbdb;
+    --image-backing: #ffffff;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text: #ededed;
+        --muted: #a9a9a9;
+        --background: #000000;
+        --card: #1c1c1e;
+        --accent: #6fa3ea;
+        --separator: #444444;
+        --image-backing: #f2f2f2;
+        color-scheme: dark;
+    }
+}
+
+:root.light {
+    --text: #000000;
+    --muted: #797979;
+    --background: #ededed;
+    --card: #ffffff;
+    --accent: #5b93de;
+    --separator: #dbdbdb;
+    --image-backing: #ffffff;
+    color-scheme: light;
+}
+
+:root.dark {
+    --text: #ededed;
+    --muted: #a9a9a9;
+    --background: #000000;
+    --card: #1c1c1e;
+    --accent: #6fa3ea;
+    --separator: #444444;
+    --image-backing: #f2f2f2;
+    color-scheme: dark;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    background: var(--background);
+    color: var(--text);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    /* iOS: the body text style, so the page follows Dynamic Type. Ignored elsewhere. */
+    font: -apple-system-body;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+body > :first-child {
+    margin-top: 0;
+}
+
+body > :last-child {
+    margin-bottom: 0;
+}
+
+p,
+ul,
+ol,
+blockquote,
+pre,
+table {
+    margin: 0 0 0.8em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin: 1.1em 0 0.4em;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+h1 { font-size: 1.4em; }
+h2 { font-size: 1.25em; }
+h3 { font-size: 1.1em; }
+h4, h5, h6 { font-size: 1em; }
+
+strong {
+    font-weight: 600;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+ul,
+ol {
+    padding-left: 1.4em;
+}
+
+li + li {
+    margin-top: 0.25em;
+}
+
+li > ul,
+li > ol {
+    margin: 0.25em 0 0;
+}
+
+blockquote {
+    padding: 0.1em 0 0.1em 0.9em;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+}
+
+code {
+    padding: 0.1em 0.3em;
+    border-radius: 5px;
+    background: var(--card);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+}
+
+pre {
+    padding: 0.8em;
+    border-radius: 10px;
+    background: var(--card);
+    overflow-x: auto;
+}
+
+pre code {
+    padding: 0;
+    background: none;
+}
+
+hr {
+    margin: 1.2em 0;
+    border: 0;
+    border-top: 1px solid var(--separator);
+}
+
+/* Tables scroll inside their own box; the page never scrolls sideways. */
+table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.4em 0.7em;
+    border-bottom: 1px solid var(--separator);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    font-weight: 600;
+}
+
+/* Images: full width at most, with a light backing so dark lines on a transparent background stay readable
+   in dark mode. */
+img.explanation-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.6em auto;
+    border-radius: 10px;
+    background: var(--image-backing);
+}
+
+/* Video card: opens the video outside the explanation; looks complete offline (no thumbnail). */
+a.video-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 0.8em;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.video-card-play {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.video-card-play::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    border-style: solid;
+    border-width: 8px 0 8px 13px;
+    border-color: transparent transparent transparent #ffffff;
+}
+
+.video-card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.video-card-title {
+    font-weight: 600;
+}
+
+.video-card-provider {
+    color: var(--muted);
+    font-size: 0.85em;
+}

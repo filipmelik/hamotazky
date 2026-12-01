@@ -1,0 +1,6 @@
+{# Button opening the explanation of question 'q'; its content is in the <template> next to it. #}
+<button type="button" class="btn btn-sm bg-warning-subtle text-warning-emphasis border-warning-subtle text-nowrap float-end ms-2 mb-1 js-explanation-button{{ (hiddenUntilAnswered ?? false) ? ' d-none js-explanation-button-after-answer' : '' }}" data-question-id="{{ q.questionId }}" data-question-text="{{ q.text }}">
+    {{ include ('parts/icons/lightbulb.svg.twig') }}
+    Vysvětlení
+</button>
+<template class="js-explanation-content" data-question-id="{{ q.questionId }}">{{ explanationHtml|raw }}</template>

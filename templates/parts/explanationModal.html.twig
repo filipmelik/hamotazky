@@ -1,0 +1,21 @@
+{# Shows a question's rich explanation. The HTML is rendered in an isolated frame with the explanation.css shared
+   with the mobile apps, so it looks the same everywhere and its styles don't mix with the page. #}
+<div class="modal fade" id="explanationModal" tabindex="-1" aria-labelledby="explanationModalLabel" aria-hidden="true"
+     data-stylesheet-url="{{ asset('assets/css/explanation.css') }}"
+     data-images-url="{{ path('question-image', {fileName: 'placeholder.png'})|replace({'placeholder.png': ''}) }}">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5 d-flex align-items-center gap-2" id="explanationModalLabel">
+          <span class="text-warning-emphasis">{{ include ('parts/icons/lightbulb.svg.twig') }}</span>
+          Vysvětlení
+        </h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-body-secondary mb-3 js-explanation-question"></p>
+        <iframe class="explanation-frame js-explanation-frame" title="Vysvětlení" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
