@@ -1,0 +1,44 @@
+# Keep filestorage/hamtest.sqlite3 in this repository in sync with the question database released in the admin.
+# bin/sync-questions.php downloads a newly released version, adds the web-only tables and checks the result; this
+# workflow commits the file when it changed. Needs the repository secret HAMTEST_API_KEY.
+name: Sync questions
+
+on:
+  schedule:
+    - cron: '23 * * * *' # hourly
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-questions
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, openssl
+          tools: none
+
+      - name: Sync the released question database
+        env:
+          HAMTEST_API_KEY: ${{ secrets.HAMTEST_API_KEY }}
+        run: php bin/sync-questions.php
+
+      - name: Commit the new version
+        run: |
+          if git diff --quiet -- filestorage/hamtest.sqlite3; then
+            echo "No new version."
+            exit 0
+          fi
+          version=$(php -r '$db = new PDO("sqlite:filestorage/hamtest.sqlite3"); echo $db->query("PRAGMA user_version")->fetchColumn();')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update questions to version ${version}" -- filestorage/hamtest.sqlite3
+          git push
