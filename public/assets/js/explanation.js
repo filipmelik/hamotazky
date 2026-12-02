@@ -52,7 +52,6 @@ document.addEventListener("DOMContentLoaded", function() {
             return;
         }
 
-        modalElement.querySelector('.js-explanation-question').textContent = button.dataset.questionText;
         frameElement.srcdoc = buildExplanationDocument(contentElement.innerHTML);
         bootstrap.Modal.getOrCreateInstance(modalElement).show();
     }

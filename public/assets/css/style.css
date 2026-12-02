@@ -172,3 +172,12 @@ html[data-question-view="single"] .evaluate-button-container:not(.is-available) 
     height: 0;
     border: 0;
 }
+
+/* lift the button a little, so it stands out from the question box */
+.explanation-button {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+
+[data-bs-theme="dark"] .explanation-button {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+}

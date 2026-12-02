@@ -6,7 +6,7 @@ framework:
     session: true
 
     assets:
-        version: 'v9'
+        version: 'v10'
 
 when@test:
     framework:

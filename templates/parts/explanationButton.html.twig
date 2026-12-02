@@ -1,7 +1,7 @@
 {# Button opening the explanation of question 'q', at the bottom right of the question box; its content is in the <template> next to it.
    With hiddenUntilAnswered it keeps its space while invisible, so the box does not grow when it appears. #}
 <div class="d-flex justify-content-end mx-md-3 mb-1{{ (hiddenUntilAnswered ?? false) ? ' invisible js-explanation-button-after-answer' : '' }}">
-    <button type="button" class="btn btn-sm bg-warning-subtle text-warning-emphasis border-warning-subtle shadow-sm text-nowrap js-explanation-button" data-question-id="{{ q.questionId }}" data-question-text="{{ q.text }}">
+    <button type="button" class="btn btn-sm bg-warning-subtle text-warning-emphasis border-warning-subtle text-nowrap explanation-button js-explanation-button" data-question-id="{{ q.questionId }}">
         {{ include ('parts/icons/lightbulb.svg.twig') }}
         Vysvětlení
     </button>
