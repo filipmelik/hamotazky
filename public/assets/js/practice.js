@@ -13,8 +13,18 @@ document.addEventListener("DOMContentLoaded", function() {
 
             setAnswerRowStatusForAnswerRow(answerRow, isCorrectAnswer);
             answerRow.dataset.answered = '1';
+            revealExplanationButton(answerRow);
         })
     });
+
+    function revealExplanationButton(answerRow) {
+        const questionBoxElement = answerRow.closest('.js-paged-question');
+        const explanationButton = questionBoxElement ? questionBoxElement.querySelector('.js-explanation-button-after-answer') : null;
+        if (explanationButton && explanationButton.classList.contains('invisible')) {
+            explanationButton.classList.remove('invisible');
+            explanationButton.animate({ opacity: [0, 1] }, { duration: 400, easing: 'ease-out' });
+        }
+    }
 
     function setAnswerRowStatusForAnswerRow(answerRow, isCorrectAnswer) {
         answerRow.classList.remove("list-group-item-secondary");

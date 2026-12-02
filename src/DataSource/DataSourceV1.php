@@ -218,6 +218,33 @@ class DataSourceV1 {
     }
 
     /**
+     * Fetch rich explanations (HTML rendered by the admin from Markdown) for given question IDs.
+     * Only questions that have an explanation are returned. Databases synced before the admin introduced
+     * rich explanations don't have the column, then no explanations are returned.
+     *
+     * @param string[] $questionIds
+     * @return array<string, string> question ID => explanation HTML fragment
+     */
+    public function getExplanationHtmlForQuestionIds(array $questionIds): array
+    {
+        if ($questionIds === [] || !$this->questionTableHasColumn('explanationHtml')) {
+            return [];
+        }
+
+        $sql = '
+            SELECT `questionId`, `explanationHtml`
+            FROM Question
+            WHERE `questionId` IN (?) AND `explanationHtml` IS NOT NULL AND TRIM(`explanationHtml`) != \'\'
+        ';
+        $explanations = [];
+        foreach ($this->db->fetchAllAssociative($sql, [$questionIds], [ArrayParameterType::STRING]) as $item) {
+            $explanations[(string)$item['questionId']] = (string)$item['explanationHtml'];
+        }
+
+        return $explanations;
+    }
+
+    /**
      * Return those of given question IDs which don't exist in database
      *
      * @param string[] $questionIds
@@ -267,6 +294,20 @@ class DataSourceV1 {
         }
 
         return array_values(array_unique($questionIds));
+    }
+
+    /**
+     * @param string $columnName
+     * @return bool
+     */
+    private function questionTableHasColumn(string $columnName): bool
+    {
+        foreach ($this->db->fetchAllAssociative('PRAGMA table_info(Question)') as $column) {
+            if ($column['name'] === $columnName) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

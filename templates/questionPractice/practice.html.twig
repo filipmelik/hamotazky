@@ -6,7 +6,8 @@ HAM Otázky z kategorie {{ topicName }}
 
 {% block javascripts %}
   {{ parent() }}
-  <script src="{{ asset('assets/js/practice.js') }}"></script>     
+  <script src="{{ asset('assets/js/practice.js') }}"></script>
+  <script src="{{ asset('assets/js/explanation.js') }}"></script>     
 {% endblock %}
 
 {% block mainClass %}question-page{% endblock %}
@@ -82,6 +83,10 @@ HAM Otázky z kategorie {{ topicName }}
                                 </li>
                             {% endfor %} 
                         </ul>
+                        {% if explanations[q.questionId] is defined %}
+                            {# shown after answering, explanations usually give the answer away #}
+                            {{ include ('parts/explanationButton.html.twig', {explanationHtml: explanations[q.questionId], hiddenUntilAnswered: true}) }}
+                        {% endif %}
                     </div>
                 {% endfor %}    
             </div>
@@ -94,6 +99,7 @@ HAM Otázky z kategorie {{ topicName }}
     </div>
 
     {{ include ('parts/goToQuestionModal.html.twig') }}
+    {{ include ('parts/explanationModal.html.twig') }}
 
     {{ include ('parts/footer.html.twig', {hideInSingleQuestionView: true}) }}
 
