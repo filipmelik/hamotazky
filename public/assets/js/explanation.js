@@ -66,15 +66,18 @@ document.addEventListener("DOMContentLoaded", function() {
             // image names in the HTML are bare file names, links open outside the explanation
             + `<base href="${imagesUrl}" target="_blank">`
             + `<link rel="stylesheet" href="${stylesheetUrl}">`
-            // the modal provides background and padding
-            + '<style>body { background: transparent; padding: 0; }</style>'
+            // the modal provides background and padding; flow-root keeps margins of the content inside body,
+            // so body height is the whole content height
+            + '<style>body { background: transparent; padding: 0; display: flow-root; }</style>'
             + `</head><body>${explanationHtml}</body></html>`;
     }
 
     function fitFrameHeight() {
         const frameDocument = frameElement.contentDocument;
-        if (frameDocument && frameDocument.documentElement) {
-            frameElement.style.height = frameDocument.documentElement.scrollHeight + 'px';
+        if (frameDocument && frameDocument.body) {
+            // measure the content, not the document: document is never shorter than the frame itself,
+            // so the frame could only grow (e.g. after being laid out narrow while the modal was still hidden)
+            frameElement.style.height = Math.ceil(frameDocument.body.getBoundingClientRect().height) + 'px';
         }
     }
 
